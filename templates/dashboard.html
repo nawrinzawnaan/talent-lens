@@ -1,9 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Welcome, {{ session.name }}!</h2>
+<div class="text-center mb-4">
+  <h2 class="fw-bold mb-1">Welcome, {{ session.name }}!</h2>
+  {% if session.role == "recruiter" %}
+    <p class="text-muted mb-3">Here's how your hiring is going.</p>
+    <a href="{{ url_for('new_job') }}" class="btn btn-primary">+ Post a Job</a>
+    <a href="{{ url_for('my_jobs') }}" class="btn btn-outline-secondary">My Jobs</a>
+  {% else %}
+    <p class="text-muted mb-3">Find a job and let our AI match your resume.</p>
+    <a href="{{ url_for('my_applications') }}" class="btn btn-outline-secondary">My Applications</a>
+  {% endif %}
+</div>
 
 {% if session.role == "recruiter" %}
-  <p class="text-muted">Here's how your hiring is going.</p>
 
   <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
@@ -41,7 +50,9 @@
       <div class="card shadow-sm h-100"><div class="card-body">
         <h6 class="mb-3">Applications by status</h6>
         {% if stats.total_apps %}
-          <canvas id="statusChart" height="220"></canvas>
+          <div style="max-width: 260px; margin: 0 auto;">
+            <canvas id="statusChart"></canvas>
+          </div>
         {% else %}
           <p class="text-muted small mb-0">No applications yet.</p>
         {% endif %}
@@ -49,13 +60,7 @@
     </div>
     <div class="col-md-7">
       <div class="card shadow-sm h-100"><div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h6 class="mb-0">Your jobs</h6>
-          <div>
-            <a href="{{ url_for('new_job') }}" class="btn btn-primary btn-sm">+ Post a Job</a>
-            <a href="{{ url_for('my_jobs') }}" class="btn btn-outline-secondary btn-sm">My Jobs</a>
-          </div>
-        </div>
+        <h6 class="mb-3">Your jobs</h6>
         {% if job_stats %}
           <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">
@@ -100,8 +105,7 @@
   {% endif %}
 
 {% else %}
-  <a href="{{ url_for('my_applications') }}" class="btn btn-outline-secondary btn-sm mb-3">My Applications</a>
-  <p class="text-muted">Open jobs you can apply for:</p>
+
   {% if open_jobs %}
     <div class="row g-3">
       {% for job in open_jobs %}
@@ -123,7 +127,8 @@
       {% endfor %}
     </div>
   {% else %}
-    <div class="alert alert-secondary">No open jobs right now. Check back later.</div>
+    <div class="alert alert-secondary text-center">No open jobs right now. Check back later.</div>
   {% endif %}
+
 {% endif %}
 {% endblock %}

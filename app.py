@@ -4,7 +4,7 @@ from werkzeug.utils import secure_filename
 from pypdf import PdfReader
 from PIL import Image
 import pytesseract
-import mimetypess
+import mimetypes
 import pymysql
 import os
 import uuid
