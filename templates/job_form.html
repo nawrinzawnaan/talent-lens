@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm p-4">
+      <h3 class="mb-3">Post a job</h3>
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label" for="title">Job title</label>
+          <input class="form-control" id="title" name="title" placeholder="Junior Python Developer" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="skills">Required skills (separate with commas)</label>
+          <input class="form-control" id="skills" name="skills" placeholder="Python, Flask, MySQL, Git" required>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="location">Location</label>
+            <input class="form-control" id="location" name="location" placeholder="Bengaluru">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="experience">Experience</label>
+            <input class="form-control" id="experience" name="experience" placeholder="0–2 years">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="description">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+        </div>
+        <button class="btn btn-primary">Post job</button>
+        <a href="{{ url_for('my_jobs') }}" class="btn btn-link">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

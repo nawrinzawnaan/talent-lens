@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">My Jobs</h2>
+  <a href="{{ url_for('new_job') }}" class="btn btn-primary">+ Post a Job</a>
+</div>
+
+{% if jobs %}
+  <div class="table-responsive bg-white rounded shadow-sm">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Title</th><th>Skills</th><th>Location</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+          <tr>
+            <td class="fw-semibold">{{ job.title }}</td>
+            <td>{{ job.required_skills }}</td>
+            <td>{{ job.location }}</td>
+            <td>
+              {% if job.status == "open" %}
+                <span class="badge bg-success">Open</span>
+              {% else %}
+                <span class="badge bg-secondary">Closed</span>
+              {% endif %}
+            </td>
+            <td class="text-nowrap">
+              <a href="{{ url_for('applicants', job_id=job.id) }}" class="btn btn-sm btn-primary">Applicants</a>
+              <form method="POST" action="{{ url_for('toggle_job', job_id=job.id) }}" class="d-inline">
+                <button class="btn btn-sm btn-outline-secondary">
+                  {% if job.status == "open" %}Close{% else %}Reopen{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-secondary">You haven't posted any jobs yet.</div>
+{% endif %}
+{% endblock %}

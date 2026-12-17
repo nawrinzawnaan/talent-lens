@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+{% set badge = {"pending": "secondary", "screened": "primary", "shortlisted": "success", "rejected": "danger"} %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h2 class="mb-1">Applicants: {{ job.title }}</h2>
+    <p class="text-muted mb-0">{{ apps|length }} application(s)</p>
+  </div>
+  {% if apps %}
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('export_applicants', job_id=job.id) }}" class="btn btn-outline-success">⬇ Export to Excel</a>
+      <form method="POST" action="{{ url_for('screen_job', job_id=job.id) }}">
+        <button class="btn btn-primary">Run AI screening</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+
+{% if apps %}
+  {% for a in apps %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h5 class="mb-0">
+              {% if a.score is not none %}<span class="text-muted">#{{ loop.index }}</span>{% endif %}
+              {{ a.name }}
+            </h5>
+            <small class="text-muted">{{ a.email }} · applied {{ a.applied_at.strftime("%d %b %Y") }}</small>
+          </div>
+          <span class="badge bg-{{ badge[a.status] }} align-self-start">{{ a.status|capitalize }}</span>
+        </div>
+
+        {% if a.score is not none %}
+          <div class="mt-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span>AI match score</span><strong>{{ a.score }}%</strong>
+            </div>
+            <div class="progress" style="height: 10px">
+              <div class="progress-bar bg-success" style="width: {{ a.score }}%"></div>
+            </div>
+          </div>
+          <div class="mt-3">
+            {% if a.matched_skills %}
+              {% for s in a.matched_skills.split(", ") %}
+                <span class="badge bg-success-subtle text-success-emphasis me-1 mb-1">✓ {{ s }}</span>
+              {% endfor %}
+            {% endif %}
+            {% if a.missing_skills %}
+              {% for s in a.missing_skills.split(", ") %}
+                <span class="badge bg-warning-subtle text-warning-emphasis me-1 mb-1">✕ {{ s }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+          <p class="small mt-2 mb-0"><strong>AI feedback:</strong> {{ a.feedback }}</p>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <a href="{{ url_for('view_resume', app_id=a.id) }}" target="_blank" class="btn btn-sm btn-outline-primary">View original resume</a>
+
+          {% if a.status in ("shortlisted", "rejected") %}
+            <form method="POST" action="{{ url_for('set_status', app_id=a.id) }}">
+              <input type="hidden" name="status" value="screened">
+              <button class="btn btn-sm btn-outline-secondary">↩ Undo decision</button>
+            </form>
+          {% else %}
+            <form method="POST" action="{{ url_for('set_status', app_id=a.id) }}">
+              <input type="hidden" name="status" value="shortlisted">
+              <button class="btn btn-sm btn-success">✓ Shortlist</button>
+            </form>
+            <form method="POST" action="{{ url_for('set_status', app_id=a.id) }}">
+              <input type="hidden" name="status" value="rejected">
+              <button class="btn btn-sm btn-outline-danger">✕ Reject</button>
+            </form>
+          {% endif %}
+        </div>
+
+        <details class="mt-2">
+          <summary class="small text-primary" style="cursor: pointer">Show resume text</summary>
+          <p class="small mt-2 mb-0" style="white-space: pre-line">{{ a.resume_text }}</p>
+        </details>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-secondary">No applications yet.</div>
+{% endif %}
+<a href="{{ url_for('my_jobs') }}" class="btn btn-link">← Back to My Jobs</a>
+{% endblock %}

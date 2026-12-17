@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Welcome, {{ session.name }}!</h2>
+
+{% if session.role == "recruiter" %}
+  <p class="text-muted">Here's how your hiring is going.</p>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <div class="small text-muted">Jobs posted</div>
+        <div class="fs-2 fw-bold">{{ stats.total_jobs }}</div>
+        <div class="small text-muted">{{ stats.open_jobs }} open</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <div class="small text-muted">Applications</div>
+        <div class="fs-2 fw-bold">{{ stats.total_apps }}</div>
+        <div class="small text-muted">{{ stats.pending }} waiting for screening</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <div class="small text-muted">Shortlisted</div>
+        <div class="fs-2 fw-bold text-success">{{ stats.shortlisted }}</div>
+        <div class="small text-muted">{{ stats.rejected }} rejected</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <div class="small text-muted">Average AI score</div>
+        <div class="fs-2 fw-bold">{{ stats.avg_score }}%</div>
+        <div class="small text-muted">across screened resumes</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-5">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <h6 class="mb-3">Applications by status</h6>
+        {% if stats.total_apps %}
+          <canvas id="statusChart" height="220"></canvas>
+        {% else %}
+          <p class="text-muted small mb-0">No applications yet.</p>
+        {% endif %}
+      </div></div>
+    </div>
+    <div class="col-md-7">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="mb-0">Your jobs</h6>
+          <div>
+            <a href="{{ url_for('new_job') }}" class="btn btn-primary btn-sm">+ Post a Job</a>
+            <a href="{{ url_for('my_jobs') }}" class="btn btn-outline-secondary btn-sm">My Jobs</a>
+          </div>
+        </div>
+        {% if job_stats %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>Job</th><th>Applications</th><th>Shortlisted</th><th>Avg score</th><th></th></tr></thead>
+              <tbody>
+                {% for j in job_stats %}
+                  <tr>
+                    <td class="fw-semibold">{{ j.title }}
+                      {% if j.status == "closed" %}<span class="badge bg-secondary ms-1">Closed</span>{% endif %}
+                    </td>
+                    <td>{{ j.apps }}</td>
+                    <td>{{ j.shortlisted or 0 }}</td>
+                    <td>{{ (j.avg_score|int) ~ "%" if j.avg_score is not none else "–" }}</td>
+                    <td><a href="{{ url_for('applicants', job_id=j.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">You haven't posted any jobs yet.</p>
+        {% endif %}
+      </div></div>
+    </div>
+  </div>
+
+  {% if stats.total_apps %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      new Chart(document.getElementById("statusChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Pending", "Screened", "Shortlisted", "Rejected"],
+          datasets: [{
+            data: [{{ stats.pending }}, {{ stats.screened }}, {{ stats.shortlisted }}, {{ stats.rejected }}],
+            backgroundColor: ["#6c757d", "#0d6efd", "#198754", "#dc3545"]
+          }]
+        },
+        options: { plugins: { legend: { position: "bottom" } } }
+      });
+    </script>
+  {% endif %}
+
+{% else %}
+  <a href="{{ url_for('my_applications') }}" class="btn btn-outline-secondary btn-sm mb-3">My Applications</a>
+  <p class="text-muted">Open jobs you can apply for:</p>
+  {% if open_jobs %}
+    <div class="row g-3">
+      {% for job in open_jobs %}
+        <div class="col-md-6">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ job.title }}</h5>
+              <p class="text-muted small mb-2">{{ job.location or "Location not given" }} · {{ job.experience or "Any experience" }} · by {{ job.recruiter_name }}</p>
+              <p class="card-text">{{ job.description }}</p>
+              {% for skill in job.required_skills.split(",") %}
+                <span class="badge bg-primary-subtle text-primary-emphasis me-1">{{ skill.strip() }}</span>
+              {% endfor %}
+              <div class="mt-3">
+                <a href="{{ url_for('apply_job', job_id=job.id) }}" class="btn btn-primary btn-sm">Apply</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-secondary">No open jobs right now. Check back later.</div>
+  {% endif %}
+{% endif %}
+{% endblock %}
